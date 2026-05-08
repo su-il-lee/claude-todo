@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TODO — 할 일 관리</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✓</span>
+          <span class="logo-text">TODO</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="테마 전환 (T)">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">전체</span>
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button class="nav-item" data-filter="today">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">오늘</span>
+          <span class="nav-count" id="count-today">0</span>
+        </button>
+        <button class="nav-item" data-filter="active">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">진행 중</span>
+          <span class="nav-count" id="count-active">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed">
+          <span class="nav-icon">✅</span>
+          <span class="nav-label">완료</span>
+          <span class="nav-count" id="count-completed">0</span>
+        </button>
+        <button class="nav-item" data-filter="overdue">
+          <span class="nav-icon">🔥</span>
+          <span class="nav-label">기한 초과</span>
+          <span class="nav-count" id="count-overdue">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-title">카테고리</div>
+        <div class="categories" id="categoryList">
+          <!-- Populated by JS -->
+        </div>
+        <button class="add-category-btn" id="addCategoryBtn">+ 카테고리 추가</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="stats">
+          <div class="stat-item">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">전체</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="statDone">0</span>
+            <span class="stat-label">완료</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="statRate">0%</span>
+            <span class="stat-label">달성률</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header">
+        <div class="header-title">
+          <h1 id="headerTitle">전체 할 일</h1>
+          <span class="header-date" id="headerDate"></span>
+        </div>
+        <div class="header-actions">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="search-input"
+              id="searchInput"
+              placeholder="검색... (Ctrl+F)"
+              autocomplete="off"
+            />
+            <button class="search-clear" id="searchClear" style="display:none">✕</button>
+          </div>
+          <div class="sort-select-wrapper">
+            <select class="sort-select" id="sortSelect">
+              <option value="created">생성일순</option>
+              <option value="dueDate">마감일순</option>
+              <option value="priority">우선순위순</option>
+              <option value="title">이름순</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Add Todo Form -->
+      <div class="add-form-wrapper">
+        <form class="add-form" id="addForm">
+          <div class="add-form-main">
+            <button type="button" class="add-form-priority-btn" id="addFormPriorityBtn" data-priority="medium" title="우선순위 변경">
+              <span class="priority-dot medium"></span>
+            </button>
+            <input
+              type="text"
+              class="add-input"
+              id="addInput"
+              placeholder="새 할 일 추가... (Enter로 저장)"
+              autocomplete="off"
+              maxlength="200"
+            />
+            <button type="submit" class="add-btn" title="추가 (Enter)">+</button>
+          </div>
+          <div class="add-form-options" id="addFormOptions">
+            <input type="date" class="form-date" id="addFormDate" title="마감일" />
+            <select class="form-select" id="addFormCategory">
+              <option value="">카테고리 없음</option>
+            </select>
+            <input type="text" class="form-tags" id="addFormTags" placeholder="태그 (쉼표 구분)" maxlength="100" />
+          </div>
+        </form>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div class="bulk-actions" id="bulkActions" style="display:none">
+        <label class="bulk-check">
+          <input type="checkbox" id="selectAllCheck" />
+          <span>전체 선택</span>
+        </label>
+        <button class="bulk-btn" id="bulkComplete">완료 처리</button>
+        <button class="bulk-btn" id="bulkUncomplete">미완료 처리</button>
+        <button class="bulk-btn danger" id="bulkDelete">삭제</button>
+        <button class="bulk-btn" id="clearCompleted">완료 항목 정리</button>
+      </div>
+
+      <!-- Todo List -->
+      <div class="todo-list-wrapper">
+        <ul class="todo-list" id="todoList">
+          <!-- Populated by JS -->
+        </ul>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div class="empty-icon">📝</div>
+          <div class="empty-title">할 일이 없습니다</div>
+          <div class="empty-desc">위에서 새 할 일을 추가해보세요!</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">할 일 수정</h2>
+        <button class="modal-close" id="editModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">제목</label>
+          <input type="text" class="form-input" id="editTitle" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">메모</label>
+          <textarea class="form-textarea" id="editNote" placeholder="메모를 입력하세요..." rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">우선순위</label>
+            <div class="priority-options" id="editPriorityOptions">
+              <button type="button" class="priority-option" data-priority="high">
+                <span class="priority-dot high"></span> 높음
+              </button>
+              <button type="button" class="priority-option" data-priority="medium">
+                <span class="priority-dot medium"></span> 중간
+              </button>
+              <button type="button" class="priority-option" data-priority="low">
+                <span class="priority-dot low"></span> 낮음
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">마감일</label>
+            <input type="date" class="form-input" id="editDueDate" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">카테고리</label>
+            <select class="form-input" id="editCategory">
+              <option value="">카테고리 없음</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">태그 (쉼표 구분)</label>
+            <input type="text" class="form-input" id="editTags" placeholder="업무, 개인, 중요..." maxlength="100" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="editModalCancel">취소</button>
+        <button class="btn btn-primary" id="editModalSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModal" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">카테고리 추가</h2>
+        <button class="modal-close" id="categoryModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">이름</label>
+          <input type="text" class="form-input" id="categoryName" placeholder="카테고리 이름" maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">색상</label>
+          <div class="color-options" id="colorOptions">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="categoryModalCancel">취소</button>
+        <button class="btn btn-primary" id="categoryModalSave">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Keyboard Shortcut Help -->
+  <div class="shortcut-help" id="shortcutHelp" style="display:none">
+    <div class="shortcut-content">
+      <div class="shortcut-title">키보드 단축키</div>
+      <div class="shortcut-list">
+        <div class="shortcut-item"><kbd>Enter</kbd> 할 일 추가</div>
+        <div class="shortcut-item"><kbd>Ctrl+F</kbd> 검색</div>
+        <div class="shortcut-item"><kbd>T</kbd> 테마 전환</div>
+        <div class="shortcut-item"><kbd>?</kbd> 단축키 도움말</div>
+        <div class="shortcut-item"><kbd>Esc</kbd> 닫기 / 취소</div>
+        <div class="shortcut-item"><kbd>Delete</kbd> 선택 항목 삭제</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
